@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BLACKOUT // Cyber Simulation</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#030506;color:#8affb8;font-family:Consolas,monospace}
+.wrap{max-width:1050px;margin:auto;padding:14px}.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #185634;padding:10px 0}
+h1{margin:0;font-size:21px}.badge{font-size:10px;color:#ffd500;border:1px solid #ffd500;padding:5px 7px;border-radius:4px}
+.grid{display:grid;grid-template-columns:1.5fr .7fr;gap:10px;margin-top:10px}.panel{background:#050a07;border:1px solid #16482f;border-radius:7px;padding:12px}.full{grid-column:1/-1}
+.title{font-size:11px;color:#6f8f7c;margin-bottom:8px}.terminal{height:360px;overflow:auto;background:#010302;border:1px solid #103522;padding:10px;font-size:12px;line-height:1.5}
+.green{color:#8affb8}.yellow{color:#ffd500}.red{color:#ff5555}.cyan{color:#62eaff}
+.row{display:flex;justify-content:space-between;border-bottom:1px dashed #153524;padding:8px 0;font-size:12px}
+.bar{height:13px;border:1px solid #17633c;border-radius:20px;overflow:hidden;margin:10px 0}.fill{height:100%;width:0;background:#28ff86;transition:.2s}
+button{background:#8affb8;color:#00170b;border:0;border-radius:5px;padding:10px 13px;font:inherit;font-weight:bold;margin:4px 4px 0 0}button.alt{background:#10251a;color:#8affb8;border:1px solid #286d49}
+input{width:100%;background:#020504;border:1px solid #185334;color:#8affb8;padding:9px;border-radius:5px;font:inherit}
+.small{font-size:10px;color:#668271;margin-top:8px}@media(max-width:720px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><h1>☠ BLACKOUT // CYBER OPS</h1><span class="badge">SIMULATION ONLY</span></header>
+
+<div class="grid">
+<section class="panel">
+<div class="title">TARGET IDENTIFIER</div>
+<input id="target" value="DEMO-NODE-07">
+<div class="title" style="margin-top:12px">LIVE OPERATION TERMINAL</div>
+<div class="terminal" id="log"></div>
+<div class="bar"><div class="fill" id="fill"></div></div>
+<div id="pct">0%</div>
+<button id="start">▶ START OPERATION</button>
+<button class="alt" id="clear">CLEAR</button>
+<div class="small">Everything shown is simulated locally. No network requests, device access, account access, credential collection, or exploitation is performed.</div>
+</section>
+
+<aside class="panel">
+<div class="title">SYSTEM STATUS</div>
+<div class="row"><span>Target</span><b id="targetView">DEMO-NODE-07</b></div>
+<div class="row"><span>OS</span><b>VX-LINUX</b></div>
+<div class="row"><span>Virtual IP</span><b>10.0.0.77</b></div>
+<div class="row"><span>Firewall</span><b class="green">ACTIVE</b></div>
+<div class="row"><span>Ports</span><b id="ports">---</b></div>
+<div class="row"><span>Session</span><b id="session">OFFLINE</b></div>
+<div class="row"><span>Access</span><b id="access" class="yellow">SIMULATED</b></div>
+<div class="row"><span>Threat</span><b id="threat" class="green">NONE</b></div>
+</aside>
+
+<section class="panel full">
+<div class="title">INTERACTIVE MODULES</div>
+<button class="alt" onclick="module('recon')">NETWORK RECON</button>
+<button class="alt" onclick="module('scan')">PORT SCAN</button>
+<button class="alt" onclick="module('audit')">CREDENTIAL AUDIT</button>
+<button class="alt" onclick="module('files')">FILE TREE</button>
+<button class="alt" onclick="module('report')">GENERATE REPORT</button>
+</section>
+</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id),log=$('log'),fill=$('fill'),pct=$('pct');
+const lines=[
+"[BOOT] Loading isolated cyber-simulation kernel...",
+"[INIT] Spawning virtual target environment...",
+"[RECON] Discovering simulated host 10.0.0.77...",
+"[SCAN] 21/FTP .... CLOSED",
+"[SCAN] 22/SSH .... OPEN (VIRTUAL)",
+"[SCAN] 80/HTTP ... OPEN (VIRTUAL)",
+"[SCAN] 443/HTTPS . OPEN (VIRTUAL)",
+"[AUDIT] Running fictional credential checks...",
+"[AUDIT] 12 demo patterns tested; 0 real credentials touched.",
+"[SESSION] Creating sandbox operator session...",
+"[SESSION] DEMO-ADMIN privilege granted.",
+"[FILES] Indexing fictional /sandbox/evidence tree...",
+"[FILES] 24 virtual entries indexed.",
+"[REPORT] Compiling simulated security report...",
+"[DONE] Operation completed."
+];
+function add(s,c=""){let d=document.createElement("div");d.textContent=s;d.className=c;log.appendChild(d);log.scrollTop=log.scrollHeight}
+$('target').oninput=e=>$('targetView').textContent=e.target.value||"DEMO-NODE-07";
+
+$('start').onclick=()=>{
+$('start').disabled=true; $('session').textContent="ACTIVE";$('threat').textContent="ELEVATED";$('threat').className="red";
+let i=0,t=setInterval(()=>{
+if(i<lines.length){let s=lines[i++];add(s,s.includes("[DONE]")?"yellow":"")}
+let p=Math.min(100,Math.round(i/lines.length*100));fill.style.width=p+"%";pct.textContent=p+"%";
+if(p>=100){clearInterval(t);$('session').textContent="COMPLETE";$('access').textContent="SIMULATED ONLY";$('threat').textContent="SAFE";$('threat').className="green";add(">>> SIMULATION COMPLETE — NO REAL SYSTEM WAS ACCESSED <<<","yellow");$('start').disabled=false}
+},430)};
+
+$('clear').onclick=()=>{log.innerHTML="";fill.style.width="0%";pct.textContent="0%";$('session').textContent="OFFLINE";$('ports').textContent="---";$('access').textContent="SIMULATED";$('threat').textContent="NONE";$('threat').className="green"};
+
+function module(type){
+const m={
+recon:["[RECON] Virtual topology mapped.","[RECON] 1 fictional host discovered."],
+scan:["[SCAN] 22/SSH OPEN (VIRTUAL)","[SCAN] 80/HTTP OPEN (VIRTUAL)","[SCAN] 443/HTTPS OPEN (VIRTUAL)"],
+audit:["[AUDIT] Demo credential patterns tested.","[AUDIT] No real credentials collected."],
+files:["[FILES] /sandbox/system/config","[FILES] /sandbox/logs/activity","[FILES] /sandbox/evidence/report"],
+report:["[REPORT] Threat level: SIMULATED","[REPORT] No real system touched."]
+}[type];
+m.forEach((x,i)=>setTimeout(()=>add(x,i===m.length-1?"cyan":""),i*250));
+}
+</script>
+</body>
+</html>
